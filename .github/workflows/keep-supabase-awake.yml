@@ -1,0 +1,26 @@
+# Supabase pauses a free project after a week without activity. Every three
+# days this asks the live site to make one small read from the database.
+# It needs no secrets: the database key stays on the site, not in GitHub.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    # 09:17 UTC on every third day of the month. Off the hour, because GitHub
+    # delays scheduled runs that start on it.
+    - cron: '17 9 */3 * *'
+  # Also from the "Run workflow" button on the Actions page.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Ask the site to read the database
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # Fails, and so sends an email, when the site answers anything but 200.
+      - run: >
+          curl --fail --silent --show-error --output /dev/null
+          --max-time 30 --retry 3 --retry-delay 10
+          https://form-essentials.vercel.app/api/keep-awake
